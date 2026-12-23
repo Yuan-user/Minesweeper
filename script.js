@@ -52,6 +52,17 @@ const boardWrapEl = document.getElementById('board-wrap');
 const zoomLabelEl = document.getElementById('zoom-label');
 const zoomInEl = document.getElementById('zoom-in');
 const zoomOutEl = document.getElementById('zoom-out');
+const modeRevealEl = document.getElementById('mode-reveal');
+const modeFlagEl = document.getElementById('mode-flag');
+
+// 操作模式：'reveal' 排雷 / 'flag' 插旗
+let mode = 'reveal';
+
+function setMode(next) {
+  mode = next;
+  modeRevealEl.classList.toggle('active', mode === 'reveal');
+  modeFlagEl.classList.toggle('active', mode === 'flag');
+}
 
 // 棋盘缩放与平移状态
 const view = {
@@ -234,53 +245,18 @@ function reset() {
           view.moved = false;
           return;
         }
-        onReveal(r, c);
-      });
-      el.addEventListener('contextmenu', (e) => {
-        e.preventDefault();
-        onFlag(r, c);
+        if (mode === 'flag') {
+          onFlag(r, c);
+        } else {
+          onReveal(r, c);
+        }
       });
       el.addEventListener('dblclick', () => onChord(r, c));
-      bindLongPress(el, r, c);
       cell.el = el;
       boardEl.appendChild(el);
       grid[r][c] = cell;
     }
   }
-}
-
-function bindLongPress(el, r, c) {
-  let pressTimer = null;
-  let longPressed = false;
-  const start = () => {
-    longPressed = false;
-    pressTimer = setTimeout(() => {
-      longPressed = true;
-      onFlag(r, c);
-    }, 500);
-  };
-  const cancel = () => {
-    clearTimeout(pressTimer);
-    pressTimer = null;
-  };
-  el.addEventListener('touchstart', (e) => {
-    // 双指用于缩放，不触发长按插旗
-    if (e.touches.length > 1) return;
-    start();
-  }, { passive: true });
-  el.addEventListener('touchend', (e) => {
-    cancel();
-    if (longPressed) e.preventDefault();
-  });
-  el.addEventListener('touchmove', cancel);
-  el.addEventListener('touchcancel', cancel);
-  el.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse') return;
-    start();
-  });
-  el.addEventListener('pointerup', () => {
-    cancel();
-  });
 }
 
 function placeMines(safeR, safeC) {
@@ -489,3 +465,7 @@ document.addEventListener('touchmove', (e) => {
   if (e.touches.length > 1) e.preventDefault();
 }, { passive: false });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+modeRevealEl.addEventListener('click', () => setMode('reveal'));
+modeFlagEl.addEventListener('click', () => setMode('flag'));
+setMode('reveal');

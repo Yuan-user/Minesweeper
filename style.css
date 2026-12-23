@@ -172,6 +172,37 @@ body {
   font-family: "Roboto", "Droid Sans", "Noto Sans", Arial, sans-serif;
 }
 
+.mode-bar {
+  display: flex;
+  margin-top: 6px;
+  background: #c0c0c0;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+.mode-btn {
+  flex: 1;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: bold;
+  padding: 12px 4px;
+  color: #333;
+  background: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #808080;
+  border-bottom: 2px solid #808080;
+  cursor: pointer;
+}
+.mode-btn.active {
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+  background: #a8a8a8;
+  color: #000;
+}
 .zoom-bar {
   display: flex;
   align-items: center;
