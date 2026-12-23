@@ -26,3 +26,18 @@
 ## License
 
 MIT
+
+## Android APK
+
+`android/out/Minesweeper-1.0.apk` 是 WebView 打包版，安装后离线可玩（与网页版本一致）。
+
+## 构建 APK
+
+电脑上执行（需 Android SDK 与 JDK 17）：
+
+```bash
+cd android
+gradle assembleDebug
+```
+
+产物在 `android/app/build/outputs/apk/debug/app-debug.apk`。也可以直接用浏览器打开网页版。

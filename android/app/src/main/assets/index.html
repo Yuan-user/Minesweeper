@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>扫雷 · Minesweeper</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="game">
+  <div class="toolbar">
+    <div class="panel" id="difficulty">
+      <button data-level="easy" class="active">初级 9×9</button>
+      <button data-level="medium">中级 16×16</button>
+      <button data-level="hard">高级 16×30</button>
+    </div>
+    <div class="status">
+      <div class="lcd" id="mine-count">010</div>
+      <button class="face" id="face" title="重新开始">🙂</button>
+      <div class="lcd" id="timer">000</div>
+    </div>
+  </div>
+  <div class="board-wrap" id="board-wrap">
+    <div class="board" id="board"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <p class="hint">左键翻开 · 右键 / 长按插旗 · 数字上双击可快速翻开周围</p>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
