@@ -340,3 +340,11 @@ body {
   border-right-color: #ffffff;
   border-bottom-color: #ffffff;
 }
+
+.floating-mode body { padding: 4px; align-items: flex-start; }
+.floating-mode .board-wrap { height: 100vh; max-height: calc(100vh - 60px); }
+.floating-mode .float-btn { display: none; }
+.floating-mode .hint { display: none; }
+.floating-mode .zoom-bar button { width: 30px; height: 26px; font-size: 15px; }
+.floating-mode .mode-btn { font-size: 14px; padding: 8px 4px; }
+.floating-mode .panel button { font-size: 11px; padding: 4px 2px; }

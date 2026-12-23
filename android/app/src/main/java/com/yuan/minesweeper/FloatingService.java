@@ -1,7 +1,7 @@
 package com.yuan.minesweeper;
 
-import android.app.Service;
 import android.annotation.SuppressLint;
+import android.app.Service;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
@@ -21,6 +21,8 @@ public class FloatingService extends Service {
     private WindowManager windowManager;
     private FrameLayout container;
     private WindowManager.LayoutParams params;
+    private int maxWidth;
+    private int maxHeight;
 
     @Override
     public void onCreate() {
@@ -31,8 +33,12 @@ public class FloatingService extends Service {
 
     @SuppressLint("ClickableViewAccessibility")
     private void addFloatingWindow() {
-        int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.78f);
-        int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.62f);
+        int screenW = getResources().getDisplayMetrics().widthPixels;
+        int screenH = getResources().getDisplayMetrics().heightPixels;
+        maxWidth = screenW;
+        maxHeight = screenH;
+        int width = (int) (screenW * 0.78f);
+        int height = (int) (screenH * 0.62f);
         params = new WindowManager.LayoutParams(
                 width, height,
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
@@ -50,15 +56,32 @@ public class FloatingService extends Service {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
 
+        // 顶部标题栏（拖动移动 + 右上角拖动缩放）
+        FrameLayout titleRow = new FrameLayout(this);
+        titleRow.setBackgroundColor(0xFF404040);
+
         TextView dragBar = new TextView(this);
         dragBar.setText("⠿ 扫雷");
         dragBar.setTextColor(Color.WHITE);
         dragBar.setTextSize(12);
         dragBar.setGravity(Gravity.CENTER_VERTICAL);
-        dragBar.setBackgroundColor(0xFF404040);
         dragBar.setPadding(dp(10), 0, 0, 0);
-        root.addView(dragBar, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(28)));
+        titleRow.addView(dragBar, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+
+        // 右下角缩放手柄
+        TextView resizeHandle = new TextView(this);
+        resizeHandle.setText("◢");
+        resizeHandle.setTextColor(Color.WHITE);
+        resizeHandle.setTextSize(14);
+        resizeHandle.setGravity(Gravity.CENTER);
+        final FrameLayout.LayoutParams handleLp = new FrameLayout.LayoutParams(
+                dp(32), dp(32), Gravity.RIGHT | Gravity.BOTTOM);
+        titleRow.addView(resizeHandle, handleLp);
+
+        root.addView(titleRow, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(32)));
 
         WebView webView = new WebView(this);
         WebSettings settings = webView.getSettings();
@@ -70,7 +93,7 @@ public class FloatingService extends Service {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.loadUrl("file:///android_asset/index.html?floating=1");
         root.addView(webView, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -91,6 +114,32 @@ public class FloatingService extends Service {
                         params.y += (int) (event.getRawY() - last[1]);
                         last[0] = event.getRawX();
                         last[1] = event.getRawY();
+                        windowManager.updateViewLayout(container, params);
+                        return true;
+                }
+                return false;
+            }
+        });
+
+        // 窗口右下角拖动缩放（最小 260dp x 360dp，最大屏幕）
+        final float[] lastSize = new float[2];
+        resizeHandle.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getAction()) {
+                    case MotionEvent.ACTION_DOWN:
+                        lastSize[0] = event.getRawX();
+                        lastSize[1] = event.getRawY();
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        params.width = Math.max(dp(260),
+                                Math.min(maxWidth, params.width +
+                                        (int) (event.getRawX() - lastSize[0])));
+                        params.height = Math.max(dp(360),
+                                Math.min(maxHeight, params.height +
+                                        (int) (event.getRawY() - lastSize[1])));
+                        lastSize[0] = event.getRawX();
+                        lastSize[1] = event.getRawY();
                         windowManager.updateViewLayout(container, params);
                         return true;
                 }

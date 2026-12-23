@@ -597,3 +597,8 @@ floatBtn.addEventListener('click', () => {
     alert('悬浮窗仅在 Android APK 中可用');
   }
 });
+
+// 悬浮窗内：隐藏“切换到悬浮窗”按钮，并让棋盘高度自适应小窗口
+if (location.search.indexOf('floating=1') !== -1) {
+  document.documentElement.classList.add('floating-mode');
+}
