@@ -12,6 +12,19 @@ const msgEl = document.getElementById('msg');
 const levelBtns = document.querySelectorAll('#difficulty button');
 
 let level = 'easy';
+let customConfig = { rows: 16, cols: 16, mines: 40 };
+
+const customDialog = document.getElementById('custom-dialog');
+const customRowsEl = document.getElementById('custom-rows');
+const customColsEl = document.getElementById('custom-cols');
+const customMinesEl = document.getElementById('custom-mines');
+const customErrorEl = document.getElementById('custom-error');
+const customOkEl = document.getElementById('custom-ok');
+const customCancelEl = document.getElementById('custom-cancel');
+
+function currentConfig() {
+  return level === 'custom' ? customConfig : LEVELS[level];
+}
 let rows, cols, totalMines;
 let grid = [];
 let started = false;
@@ -219,7 +232,7 @@ function touchDist(touches) {
 }
 
 function reset() {
-  const cfg = LEVELS[level];
+  const cfg = currentConfig();
   rows = cfg.rows;
   cols = cfg.cols;
   totalMines = cfg.mines;
@@ -456,11 +469,56 @@ function checkWin() {
 faceEl.addEventListener('click', reset);
 levelBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
+    if (btn.dataset.level === 'custom') {
+      openCustomDialog();
+      return;
+    }
     levelBtns.forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
     level = btn.dataset.level;
     reset();
   });
+});
+
+function openCustomDialog() {
+  customRowsEl.value = customConfig.rows;
+  customColsEl.value = customConfig.cols;
+  customMinesEl.value = customConfig.mines;
+  customErrorEl.textContent = '';
+  customDialog.classList.add('show');
+}
+
+function closeCustomDialog() {
+  customDialog.classList.remove('show');
+}
+
+customCancelEl.addEventListener('click', closeCustomDialog);
+customDialog.addEventListener('click', (e) => {
+  if (e.target === customDialog) closeCustomDialog();
+});
+
+customOkEl.addEventListener('click', () => {
+  const r = parseInt(customRowsEl.value, 10);
+  const c = parseInt(customColsEl.value, 10);
+  const m = parseInt(customMinesEl.value, 10);
+  if (!Number.isFinite(r) || !Number.isFinite(c) || !Number.isFinite(m)) {
+    customErrorEl.textContent = '请输入有效数字';
+    return;
+  }
+  if (r < 5 || r > 40 || c < 5 || c > 50) {
+    customErrorEl.textContent = '行数 5–40，列数 5–50';
+    return;
+  }
+  if (m < 1 || m >= r * c) {
+    customErrorEl.textContent = '雷数不能超过格子总数';
+    return;
+  }
+  customConfig = { rows: r, cols: c, mines: m };
+  levelBtns.forEach((b) => b.classList.remove('active'));
+  document.getElementById('custom-btn').classList.add('active');
+  level = 'custom';
+  closeCustomDialog();
+  reset();
 });
 
 reset();

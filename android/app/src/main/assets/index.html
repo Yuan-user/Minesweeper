@@ -13,6 +13,7 @@
       <button data-level="easy" class="active">初级 9×9</button>
       <button data-level="medium">中级 16×16</button>
       <button data-level="hard">高级 16×30</button>
+      <button data-level="custom" id="custom-btn">自定义</button>
     </div>
     <div class="status">
       <div class="lcd" id="mine-count">010</div>
@@ -37,6 +38,19 @@
     <button id="mode-move" class="mode-btn">✋ 拖动</button>
   </div>
   <p class="hint">双指缩放棋盘 · 用下方按钮切换「排雷 / 插旗 / 拖动」 · 双击数字快速翻开周围</p>
+</div>
+<div class="dialog-mask" id="custom-dialog">
+  <div class="dialog">
+    <h3>自定义难度</h3>
+    <label>行数 <input id="custom-rows" type="number" min="5" max="40" value="16"></label>
+    <label>列数 <input id="custom-cols" type="number" min="5" max="50" value="16"></label>
+    <label>雷数 <input id="custom-mines" type="number" min="1" max="500" value="40"></label>
+    <p class="dialog-error" id="custom-error"></p>
+    <div class="dialog-actions">
+      <button id="custom-cancel">取消</button>
+      <button id="custom-ok">开始</button>
+    </div>
+  </div>
 </div>
 <script src="script.js"></script>
 </body>
