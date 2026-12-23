@@ -3,6 +3,7 @@ package com.yuan.minesweeper;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.os.Bundle;
+import android.view.View;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
@@ -20,22 +21,13 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
         webView.setLongClickable(true);
-        webView.setOnLongClickListener(new android.view.View.OnLongClickListener() {
+        webView.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
-            public boolean onLongClick(android.view.View v) {
+            public boolean onLongClick(View v) {
                 return true;
             }
         });
         webView.loadUrl("file:///android_asset/index.html");
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
     }
 
     @Override

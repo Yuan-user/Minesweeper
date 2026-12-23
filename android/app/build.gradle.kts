@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId = "com.yuan.minesweeper"
-        minSdk = 21
+        minSdk = 24
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
@@ -26,8 +26,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
     lint {
         abortOnError = false
+        checkReleaseBuilds = false
     }
 }

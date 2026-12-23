@@ -33,11 +33,13 @@ MIT
 
 ## 构建 APK
 
-电脑上执行（需 Android SDK 与 JDK 17）：
+工程在 `android/`，Release 版用本机 debug 证书签名（可直接安装），产物：
+`android/out/Minesweeper-1.0.apk`。
+
+本机（aarch64 手机 Ubuntu）构建时 aapt2 需要 qemu 包装，详见 `android/build_apk.md`：
 
 ```bash
+export ANDROID_HOME=/opt/android-sdk
 cd android
-gradle assembleDebug
+gradle assembleRelease -Pandroid.aapt2FromMavenOverride=/root/bin/aapt2/aapt2 --offline
 ```
-
-产物在 `android/app/build/outputs/apk/debug/app-debug.apk`。也可以直接用浏览器打开网页版。
