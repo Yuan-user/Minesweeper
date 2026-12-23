@@ -6,6 +6,9 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:theme="@style/AppTheme">
+        <service
+            android:name=".FloatingService"
+            android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
