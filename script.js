@@ -13,6 +13,7 @@ const levelBtns = document.querySelectorAll('#difficulty button');
 
 let level = 'easy';
 let customConfig = { rows: 16, cols: 16, mines: 40 };
+let fastConfig = null;
 
 const customDialog = document.getElementById('custom-dialog');
 const customRowsEl = document.getElementById('custom-rows');
@@ -23,7 +24,22 @@ const customOkEl = document.getElementById('custom-ok');
 const customCancelEl = document.getElementById('custom-cancel');
 
 function currentConfig() {
-  return level === 'custom' ? customConfig : LEVELS[level];
+  if (level === 'fast' && fastConfig) return fastConfig;
+  if (level === 'custom') return customConfig;
+  return LEVELS[level];
+}
+
+function startFastMode() {
+  // 极速模式：随机棋盘（行/列）与随机雷数，保证可玩性
+  const rows = 5 + Math.floor(Math.random() * 16); // 5..20
+  const cols = 5 + Math.floor(Math.random() * 16); // 5..20
+  const cells = rows * cols;
+  const maxMines = Math.max(3, Math.min(cells - 10, Math.floor(cells * 0.28)));
+  const mines = Math.max(3, Math.floor(Math.random() * (maxMines - 2)) + 3);
+  fastConfig = { rows: rows, cols: cols, mines: mines };
+  level = 'fast';
+  levelBtns.forEach((b) => b.classList.remove('active'));
+  reset();
 }
 let rows, cols, totalMines;
 let grid = [];
@@ -467,6 +483,36 @@ function checkWin() {
 }
 
 faceEl.addEventListener('click', reset);
+
+(function bindFaceLongPress() {
+  let timer = null;
+  let longPressed = false;
+  const start = () => {
+    longPressed = false;
+    timer = setTimeout(() => {
+      longPressed = true;
+      startFastMode();
+      if (navigator.vibrate) navigator.vibrate(20);
+    }, 600);
+  };
+  const cancel = () => {
+    clearTimeout(timer);
+    timer = null;
+  };
+  faceEl.addEventListener('touchstart', start, { passive: true });
+  faceEl.addEventListener('touchend', (e) => {
+    cancel();
+    if (longPressed) {
+      e.preventDefault();
+      longPressed = false;
+    }
+  });
+  faceEl.addEventListener('touchmove', cancel);
+  faceEl.addEventListener('touchcancel', cancel);
+  faceEl.addEventListener('mousedown', start);
+  faceEl.addEventListener('mouseup', cancel);
+  faceEl.addEventListener('mouseleave', cancel);
+})();
 levelBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
     if (btn.dataset.level === 'custom') {
@@ -542,3 +588,12 @@ modeRevealEl.addEventListener('click', () => setMode('reveal'));
 modeFlagEl.addEventListener('click', () => setMode('flag'));
 modeMoveEl.addEventListener('click', () => setMode('move'));
 setMode('reveal');
+
+const floatBtn = document.getElementById('float-btn');
+floatBtn.addEventListener('click', () => {
+  if (window.AndroidBridge && typeof window.AndroidBridge.openFloating === 'function') {
+    window.AndroidBridge.openFloating();
+  } else {
+    alert('悬浮窗仅在 Android APK 中可用');
+  }
+});

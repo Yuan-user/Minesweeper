@@ -315,3 +315,28 @@ body {
   border-bottom: 2px solid #808080;
   cursor: pointer;
 }
+
+.float-btn {
+  position: fixed;
+  right: 12px;
+  bottom: 14px;
+  z-index: 50;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 9px 12px;
+  color: #000;
+  background: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #808080;
+  border-bottom: 2px solid #808080;
+  cursor: pointer;
+  box-shadow: 1px 1px 3px rgba(0,0,0,0.35);
+}
+.float-btn:active {
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+}
