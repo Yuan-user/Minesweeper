@@ -61,7 +61,6 @@ const view = {
   tx: 0,
   ty: 0,
   baseCell: 30,
-  panning: false,
   moved: false,
   lastTouch: null,
 };
@@ -90,15 +89,13 @@ function clampView() {
   const vw = boardWrapEl.clientWidth - 12;
   const vh = boardWrapEl.clientHeight - 12;
   view.zoom = Math.max(view.minZoom, Math.min(view.maxZoom, view.zoom));
-  const minX = Math.min(0, vw - boardWidth() * view.zoom);
-  const minY = Math.min(0, vh - boardHeight() * view.zoom);
-  // 若缩放后仍未超出，居中显示
-  view.tx = boardWidth() * view.zoom <= vw
-    ? (vw - boardWidth() * view.zoom) / 2
-    : Math.max(minX, Math.min(0, view.tx));
-  view.ty = boardHeight() * view.zoom <= vh
-    ? (vh - boardHeight() * view.zoom) / 2
-    : Math.max(minY, Math.min(0, view.ty));
+  const bw = boardWidth() * view.zoom;
+  const bh = boardHeight() * view.zoom;
+  const minX = Math.min(0, vw - bw);
+  const minY = Math.min(0, vh - bh);
+  // 只有一个维度没超出时，在该维度上居中；其余维度保持当前平移（缩放中心补偿）
+  view.tx = bw <= vw ? (vw - bw) / 2 : Math.max(minX, Math.min(0, view.tx));
+  view.ty = bh <= vh ? (vh - bh) / 2 : Math.max(minY, Math.min(0, view.ty));
 }
 
 function applyTransform() {
@@ -129,9 +126,7 @@ function bindBoardViewport() {
     view.moved = false;
     if (e.touches.length === 1) {
       view.lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      view.panning = view.zoom > view.minZoom + 0.01;
     } else if (e.touches.length === 2) {
-      view.panning = false;
       view.pinchStart = {
         dist: touchDist(e.touches),
         zoom: view.zoom,
@@ -155,32 +150,18 @@ function bindBoardViewport() {
       view.moved = true;
       return;
     }
-    if (e.touches.length === 1 && view.panning && view.lastTouch) {
-      e.preventDefault();
-      const dx = e.touches[0].clientX - view.lastTouch.x;
-      const dy = e.touches[0].clientY - view.lastTouch.y;
-      view.tx += dx;
-      view.ty += dy;
-      view.lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      clampView();
-      applyTransform();
-      if (Math.abs(dx) + Math.abs(dy) > 2) view.moved = true;
-    }
   }, { passive: false });
 
   boardWrapEl.addEventListener('touchend', (e) => {
     if (e.touches.length === 0) {
-      view.panning = false;
       view.pinchStart = null;
       view.lastTouch = null;
     } else if (e.touches.length === 1) {
       view.pinchStart = null;
       view.lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      view.panning = view.zoom > view.minZoom + 0.01;
     }
   });
   boardWrapEl.addEventListener('touchcancel', () => {
-    view.panning = false;
     view.pinchStart = null;
     view.lastTouch = null;
   });
@@ -283,8 +264,8 @@ function bindLongPress(el, r, c) {
     pressTimer = null;
   };
   el.addEventListener('touchstart', (e) => {
-    // 放大状态下单指用于拖动棋盘，不触发长按插旗；双指用于缩放
-    if (e.touches.length > 1 || view.zoom > view.minZoom + 0.01) return;
+    // 双指用于缩放，不触发长按插旗
+    if (e.touches.length > 1) return;
     start();
   }, { passive: true });
   el.addEventListener('touchend', (e) => {
@@ -348,10 +329,27 @@ function forEachNeighbor(r, c, fn) {
   }
 }
 
+function focusCell(r, c) {
+  const vw = boardWrapEl.clientWidth - 12;
+  const vh = boardWrapEl.clientHeight - 12;
+  const cellPx = view.baseCell * view.zoom;
+  const bx = c * cellPx + cellPx / 2;
+  const by = r * cellPx + cellPx / 2;
+  view.tx = vw / 2 - bx;
+  view.ty = vh / 2 - by;
+  clampView();
+  applyTransform();
+}
+
 function onReveal(r, c) {
   if (gameOver) return;
   const cell = grid[r][c];
   if (cell.flagged || cell.revealed) return;
+
+  // 放大后没有单指拖动：点击边缘格子时自动把该格带入视野
+  if (view.zoom > view.minZoom + 0.01) {
+    focusCell(r, c);
+  }
 
   if (!started) {
     started = true;
