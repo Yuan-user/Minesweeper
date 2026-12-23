@@ -61,15 +61,50 @@ public class FloatingService extends Service {
         FrameLayout titleRow = new FrameLayout(this);
         titleRow.setBackgroundColor(0xFF404040);
 
-        TextView dragBar = new TextView(this);
-        dragBar.setText("⠿ 扫雷");
-        dragBar.setTextColor(Color.WHITE);
-        dragBar.setTextSize(12);
-        dragBar.setGravity(Gravity.CENTER_VERTICAL);
-        dragBar.setPadding(dp(10), 0, 0, 0);
-        titleRow.addView(dragBar, new FrameLayout.LayoutParams(
+        TextView nameLabel = new TextView(this);
+        nameLabel.setText("⠿ 扫雷");
+        nameLabel.setTextColor(Color.WHITE);
+        nameLabel.setTextSize(12);
+        nameLabel.setGravity(Gravity.CENTER_VERTICAL);
+        nameLabel.setPadding(dp(10), 0, 0, 0);
+
+        TextView closeBtn = new TextView(this);
+        closeBtn.setText("✕");
+        closeBtn.setTextColor(Color.WHITE);
+        closeBtn.setTextSize(15);
+        closeBtn.setGravity(Gravity.CENTER);
+        closeBtn.setPadding(dp(6), 0, dp(6), 0);
+
+        LinearLayout titleLeft = new LinearLayout(this);
+        titleLeft.setOrientation(LinearLayout.HORIZONTAL);
+        titleLeft.setGravity(Gravity.CENTER_VERTICAL);
+        titleLeft.addView(nameLabel, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.MATCH_PARENT));
+        titleLeft.addView(closeBtn, new LinearLayout.LayoutParams(
+                dp(32), LinearLayout.LayoutParams.MATCH_PARENT));
+
+        FrameLayout.LayoutParams leftLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.MATCH_PARENT, Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        titleRow.addView(titleLeft, leftLp);
+
+        // 拖动区域覆盖整条标题栏（包括名字+叉号之外也可拖动）
+        final TextView dragBar = new TextView(this);
+        dragBar.setBackgroundColor(Color.TRANSPARENT);
+        FrameLayout.LayoutParams dragLp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT));
+                FrameLayout.LayoutParams.MATCH_PARENT);
+        dragLp.rightMargin = dp(68); // 给右侧设置/缩放手柄留出点击区
+        titleRow.addView(dragBar, dragLp);
+
+        closeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                stopSelf();
+            }
+        });
+        closeBtn.bringToFront();
 
         // 右下角缩放手柄
         TextView resizeHandle = new TextView(this);
