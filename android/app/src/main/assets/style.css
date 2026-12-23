@@ -342,11 +342,26 @@ body {
 }
 
 .floating-mode body { padding: 4px; align-items: flex-start; }
-.floating-mode .board-wrap { height: 100vh; max-height: calc(100vh - 60px); }
+.floating-mode .game { width: 100%; padding: 4px; display: flex; flex-direction: column; height: 100vh; }
+.floating-mode .toolbar { flex: 0 0 auto; }
+.floating-mode .zoom-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px;
+  margin-top: 4px;
+}
+.floating-mode .zoom-bar button { width: 34px; height: 24px; font-size: 14px; padding: 0; }
+.floating-mode .mode-bar, .floating-mode .move-bar { display: none; }
+.floating-mode .board-wrap {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  margin-top: 4px;
+}
 .floating-mode .float-btn { display: none; }
 .floating-mode .hint { display: none; }
-.floating-mode .zoom-bar button { width: 30px; height: 26px; font-size: 15px; }
-.floating-mode .mode-btn { font-size: 14px; padding: 8px 4px; }
 .floating-mode .panel button { font-size: 11px; padding: 4px 2px; }
 
 .float-menu {
