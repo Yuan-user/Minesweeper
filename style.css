@@ -348,3 +348,39 @@ body {
 .floating-mode .zoom-bar button { width: 30px; height: 26px; font-size: 15px; }
 .floating-mode .mode-btn { font-size: 14px; padding: 8px 4px; }
 .floating-mode .panel button { font-size: 11px; padding: 4px 2px; }
+
+.float-menu {
+  position: fixed;
+  right: 8px;
+  top: 34px;
+  z-index: 200;
+  display: none;
+  flex-direction: column;
+  gap: 0;
+  min-width: 140px;
+  background: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #808080;
+  border-bottom: 2px solid #808080;
+  box-shadow: 2px 2px 6px rgba(0,0,0,0.4);
+}
+.float-menu.show { display: flex; }
+.float-menu button {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 10px 12px;
+  text-align: left;
+  background: #c0c0c0;
+  color: #000;
+  border: none;
+  border-bottom: 1px solid #9a9a9a;
+  cursor: pointer;
+}
+.float-menu button:active { background: #a8a8a8; }
+.float-menu-current {
+  font-size: 12px;
+  padding: 8px 12px;
+  color: #333;
+  background: #b4b4b4;
+}

@@ -602,3 +602,30 @@ floatBtn.addEventListener('click', () => {
 if (location.search.indexOf('floating=1') !== -1) {
   document.documentElement.classList.add('floating-mode');
 }
+
+// 悬浮窗模式菜单（由 Android 标题栏 ⚙ 按钮调用）
+(function bindFloatMenu() {
+  const menu = document.getElementById('float-menu');
+  const current = document.getElementById('float-menu-current');
+  const labels = { reveal: '排雷', flag: '插旗', move: '拖动' };
+  function refresh() {
+    if (current) current.textContent = '当前模式：' + (labels[mode] || mode);
+  }
+  window.toggleFloatMenu = function () {
+    menu.classList.toggle('show');
+    refresh();
+  };
+  menu.querySelectorAll('button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setMode(btn.dataset.fmode);
+      refresh();
+      menu.classList.remove('show');
+    });
+  });
+  // 打开/刷新时保持当前模式显示
+  const origSetMode = setMode;
+  window.setMode = function (next) {
+    origSetMode(next);
+    refresh();
+  };
+})();

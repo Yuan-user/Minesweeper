@@ -15,6 +15,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.TextView;
 
 public class FloatingService extends Service {
@@ -80,6 +81,18 @@ public class FloatingService extends Service {
                 dp(32), dp(32), Gravity.RIGHT | Gravity.BOTTOM);
         titleRow.addView(resizeHandle, handleLp);
 
+        // 设置按钮（在手柄左侧）：打开模式选择面板
+        TextView settingsBtn = new TextView(this);
+        settingsBtn.setText("⚙");
+        settingsBtn.setTextColor(Color.WHITE);
+        settingsBtn.setTextSize(16);
+        settingsBtn.setGravity(Gravity.CENTER);
+        settingsBtn.setPadding(0, 0, dp(4), 0);
+        final FrameLayout.LayoutParams settingsLp = new FrameLayout.LayoutParams(
+                dp(32), dp(32), Gravity.RIGHT | Gravity.BOTTOM);
+        settingsLp.rightMargin = dp(34);
+        titleRow.addView(settingsBtn, settingsLp);
+
         root.addView(titleRow, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(32)));
 
@@ -94,6 +107,13 @@ public class FloatingService extends Service {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         webView.loadUrl("file:///android_asset/index.html?floating=1");
+        final WebView modeWebView = webView;
+        settingsBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                modeWebView.evaluateJavascript("window.toggleFloatMenu && window.toggleFloatMenu()", null);
+            }
+        });
         root.addView(webView, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
