@@ -22,8 +22,9 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(true);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
-        settings.setSupportZoom(true);
-        settings.setBuiltInZoomControls(true);
+        // 缩放交给页面内的双指手势处理，WebView 不拦截
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         webView.setLongClickable(true);
         webView.setOnLongClickListener(new View.OnLongClickListener() {

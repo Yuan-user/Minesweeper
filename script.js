@@ -48,15 +48,168 @@ function stopTimer() {
   timerId = null;
 }
 
-function applyCellSize() {
+const boardWrapEl = document.getElementById('board-wrap');
+const zoomLabelEl = document.getElementById('zoom-label');
+const zoomInEl = document.getElementById('zoom-in');
+const zoomOutEl = document.getElementById('zoom-out');
+
+// 棋盘缩放与平移状态
+const view = {
+  zoom: 1,
+  minZoom: 1,
+  maxZoom: 3,
+  tx: 0,
+  ty: 0,
+  baseCell: 30,
+  panning: false,
+  moved: false,
+  lastTouch: null,
+};
+
+function baseCellSize() {
   const vw = window.innerWidth || document.documentElement.clientWidth || 360;
-  // 预留 body 内边距、game/board 边框、board-wrap 内边距滚动条
   const avail = vw - 12 * 2 - 6 * 2 - 6 * 2;
   let size = Math.floor(avail / cols);
-  size = Math.max(16, Math.min(30, size));
+  return Math.max(18, Math.min(30, size));
+}
+
+function applyCellSize() {
+  if (!cols) return;
+  view.baseCell = baseCellSize();
   const root = document.documentElement;
-  root.style.setProperty('--cell-size', size + 'px');
-  boardEl.style.gridTemplateColumns = `repeat(${cols}, ${size}px)`;
+  root.style.setProperty('--cell-size', view.baseCell + 'px');
+  boardEl.style.gridTemplateColumns = `repeat(${cols}, ${view.baseCell}px)`;
+  clampView();
+  applyTransform();
+}
+
+function boardWidth() { return cols * view.baseCell; }
+function boardHeight() { return rows * view.baseCell; }
+
+function clampView() {
+  const vw = boardWrapEl.clientWidth - 12;
+  const vh = boardWrapEl.clientHeight - 12;
+  view.zoom = Math.max(view.minZoom, Math.min(view.maxZoom, view.zoom));
+  const minX = Math.min(0, vw - boardWidth() * view.zoom);
+  const minY = Math.min(0, vh - boardHeight() * view.zoom);
+  // 若缩放后仍未超出，居中显示
+  view.tx = boardWidth() * view.zoom <= vw
+    ? (vw - boardWidth() * view.zoom) / 2
+    : Math.min(0, Math.max(minX, view.tx));
+  view.ty = boardHeight() * view.zoom <= vh
+    ? (vh - boardHeight() * view.zoom) / 2
+    : Math.min(0, Math.max(minY, view.ty));
+}
+
+function applyTransform() {
+  boardEl.style.transform =
+    `translate(${view.tx}px, ${view.ty}px) scale(${view.zoom})`;
+  zoomLabelEl.textContent = Math.round(view.zoom * 100) + '%';
+}
+
+function setZoom(nextZoom, clientX, clientY) {
+  const rect = boardWrapEl.getBoundingClientRect();
+  const px = clientX != null ? clientX - rect.left - 6 : (rect.width - 12) / 2;
+  const py = clientY != null ? clientY - rect.top - 6 : (rect.height - 12) / 2;
+  const prev = view.zoom;
+  const z = Math.max(view.minZoom, Math.min(view.maxZoom, nextZoom));
+  if (z === prev) return;
+  // 保持手指/中心点下的棋盘位置不变
+  const bx = (px - view.tx) / prev;
+  const by = (py - view.ty) / prev;
+  view.zoom = z;
+  view.tx = px - bx * z;
+  view.ty = py - by * z;
+  clampView();
+  applyTransform();
+}
+
+function bindBoardViewport() {
+  const startTouch = (e) => {
+    view.moved = false;
+    if (e.touches.length === 1) {
+      view.lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      view.panning = view.zoom > view.minZoom + 0.01;
+    } else if (e.touches.length === 2) {
+      view.panning = false;
+      view.pinchStart = {
+        dist: touchDist(e.touches),
+        zoom: view.zoom,
+        x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
+        y: (e.touches[0].clientY + e.touches[1].clientY) / 2,
+      };
+      view.lastTouch = null;
+    }
+  };
+
+  boardWrapEl.addEventListener('touchstart', startTouch, { passive: true });
+
+  boardWrapEl.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && view.pinchStart) {
+      e.preventDefault();
+      const dist = touchDist(e.touches);
+      const ratio = dist / view.pinchStart.dist;
+      const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      setZoom(view.pinchStart.zoom * ratio, cx, cy);
+      view.moved = true;
+      return;
+    }
+    if (e.touches.length === 1 && view.panning && view.lastTouch) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - view.lastTouch.x;
+      const dy = e.touches[0].clientY - view.lastTouch.y;
+      view.tx += dx;
+      view.ty += dy;
+      view.lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      clampView();
+      applyTransform();
+      if (Math.abs(dx) + Math.abs(dy) > 2) view.moved = true;
+    }
+  }, { passive: false });
+
+  boardWrapEl.addEventListener('touchend', (e) => {
+    if (e.touches.length === 0) {
+      view.panning = false;
+      view.pinchStart = null;
+      view.lastTouch = null;
+    } else if (e.touches.length === 1) {
+      view.pinchStart = null;
+      view.lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      view.panning = view.zoom > view.minZoom + 0.01;
+    }
+  });
+  boardWrapEl.addEventListener('touchcancel', () => {
+    view.panning = false;
+    view.pinchStart = null;
+    view.lastTouch = null;
+  });
+
+  zoomInEl.addEventListener('click', () => setZoom(view.zoom + 0.25));
+  zoomOutEl.addEventListener('click', () => setZoom(view.zoom - 0.25));
+
+  let wheelTimer = null;
+  boardWrapEl.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+    setZoom(view.zoom * factor, e.clientX, e.clientY);
+  }, { passive: false });
+
+  window.addEventListener('resize', () => {
+    if (!grid.length) return;
+    view.baseCell = baseCellSize();
+    document.documentElement.style.setProperty('--cell-size', view.baseCell + 'px');
+    boardEl.style.gridTemplateColumns = `repeat(${cols}, ${view.baseCell}px)`;
+    clampView();
+    applyTransform();
+  });
+}
+
+function touchDist(touches) {
+  const dx = touches[0].clientX - touches[1].clientX;
+  const dy = touches[0].clientY - touches[1].clientY;
+  return Math.sqrt(dx * dx + dy * dy) || 1;
 }
 
 function reset() {
@@ -76,6 +229,9 @@ function reset() {
   faceEl.textContent = '🙂';
   msgEl.className = 'msg';
 
+  view.zoom = 1;
+  view.tx = 0;
+  view.ty = 0;
   applyCellSize();
   boardEl.innerHTML = '';
   for (let r = 0; r < rows; r++) {
@@ -91,7 +247,14 @@ function reset() {
       };
       const el = document.createElement('div');
       el.className = 'cell';
-      el.addEventListener('click', () => onReveal(r, c));
+      el.addEventListener('click', () => {
+        // 拖动或捏合结束后触发的那一下 click 忽略掉
+        if (view.moved) {
+          view.moved = false;
+          return;
+        }
+        onReveal(r, c);
+      });
       el.addEventListener('contextmenu', (e) => {
         e.preventDefault();
         onFlag(r, c);
@@ -120,6 +283,8 @@ function bindLongPress(el, r, c) {
     pressTimer = null;
   };
   el.addEventListener('touchstart', (e) => {
+    // 放大状态下单指用于拖动棋盘，不触发长按插旗；双指用于缩放
+    if (e.touches.length > 1 || view.zoom > view.minZoom + 0.01) return;
     start();
   }, { passive: true });
   el.addEventListener('touchend', (e) => {
@@ -315,3 +480,8 @@ reset();
 window.addEventListener('resize', () => {
   if (grid.length) applyCellSize();
 });
+
+if (!bindBoardViewport._bound) {
+  bindBoardViewport._bound = true;
+  bindBoardViewport();
+}

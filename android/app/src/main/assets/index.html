@@ -24,7 +24,12 @@
     <div class="board" id="board"></div>
     <div class="msg" id="msg"></div>
   </div>
-  <p class="hint">左键翻开 · 右键 / 长按插旗 · 数字上双击可快速翻开周围</p>
+  <div class="zoom-bar">
+    <button id="zoom-out" title="缩小">−</button>
+    <span id="zoom-label">100%</span>
+    <button id="zoom-in" title="放大">＋</button>
+  </div>
+  <p class="hint">双指缩放棋盘 · 放大后单指拖动 · 左键翻开 / 长按插旗 / 双击数字快速翻开周围</p>
 </div>
 <script src="script.js"></script>
 </body>
