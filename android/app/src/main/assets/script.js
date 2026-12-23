@@ -48,6 +48,17 @@ function stopTimer() {
   timerId = null;
 }
 
+function applyCellSize() {
+  const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+  // 预留 body 内边距、game/board 边框、board-wrap 内边距滚动条
+  const avail = vw - 12 * 2 - 6 * 2 - 6 * 2;
+  let size = Math.floor(avail / cols);
+  size = Math.max(16, Math.min(30, size));
+  const root = document.documentElement;
+  root.style.setProperty('--cell-size', size + 'px');
+  boardEl.style.gridTemplateColumns = `repeat(${cols}, ${size}px)`;
+}
+
 function reset() {
   const cfg = LEVELS[level];
   rows = cfg.rows;
@@ -65,7 +76,7 @@ function reset() {
   faceEl.textContent = '🙂';
   msgEl.className = 'msg';
 
-  boardEl.style.gridTemplateColumns = `repeat(${cols}, 30px)`;
+  applyCellSize();
   boardEl.innerHTML = '';
   for (let r = 0; r < rows; r++) {
     grid[r] = [];
@@ -300,3 +311,7 @@ levelBtns.forEach((btn) => {
 });
 
 reset();
+
+window.addEventListener('resize', () => {
+  if (grid.length) applyCellSize();
+});
