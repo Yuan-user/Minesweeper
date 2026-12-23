@@ -70,7 +70,7 @@ function baseCellSize() {
   const vw = window.innerWidth || document.documentElement.clientWidth || 360;
   const avail = vw - 12 * 2 - 6 * 2 - 6 * 2;
   let size = Math.floor(avail / cols);
-  return Math.max(18, Math.min(30, size));
+  return Math.max(24, Math.min(30, size));
 }
 
 function applyCellSize() {
@@ -95,10 +95,10 @@ function clampView() {
   // 若缩放后仍未超出，居中显示
   view.tx = boardWidth() * view.zoom <= vw
     ? (vw - boardWidth() * view.zoom) / 2
-    : Math.min(0, Math.max(minX, view.tx));
+    : Math.max(minX, Math.min(0, view.tx));
   view.ty = boardHeight() * view.zoom <= vh
     ? (vh - boardHeight() * view.zoom) / 2
-    : Math.min(0, Math.max(minY, view.ty));
+    : Math.max(minY, Math.min(0, view.ty));
 }
 
 function applyTransform() {
@@ -485,3 +485,9 @@ if (!bindBoardViewport._bound) {
   bindBoardViewport._bound = true;
   bindBoardViewport();
 }
+
+// 阻止 WebView 自身的缩放/滚动接管手势
+document.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 1) e.preventDefault();
+}, { passive: false });
+document.addEventListener('gesturestart', (e) => e.preventDefault());
