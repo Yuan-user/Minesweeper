@@ -54,14 +54,16 @@ const zoomInEl = document.getElementById('zoom-in');
 const zoomOutEl = document.getElementById('zoom-out');
 const modeRevealEl = document.getElementById('mode-reveal');
 const modeFlagEl = document.getElementById('mode-flag');
+const modeMoveEl = document.getElementById('mode-move');
 
-// 操作模式：'reveal' 排雷 / 'flag' 插旗
+// 操作模式：'reveal' 排雷 / 'flag' 插旗 / 'move' 拖动
 let mode = 'reveal';
 
 function setMode(next) {
   mode = next;
   modeRevealEl.classList.toggle('active', mode === 'reveal');
   modeFlagEl.classList.toggle('active', mode === 'flag');
+  modeMoveEl.classList.toggle('active', mode === 'move');
 }
 
 // 棋盘缩放与平移状态
@@ -161,6 +163,18 @@ function bindBoardViewport() {
       view.moved = true;
       return;
     }
+    // 拖动模式：单指平移棋盘
+    if (mode === 'move' && e.touches.length === 1 && view.lastTouch) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - view.lastTouch.x;
+      const dy = e.touches[0].clientY - view.lastTouch.y;
+      view.tx += dx;
+      view.ty += dy;
+      view.lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      clampView();
+      applyTransform();
+      if (Math.abs(dx) + Math.abs(dy) > 2) view.moved = true;
+    }
   }, { passive: false });
 
   boardWrapEl.addEventListener('touchend', (e) => {
@@ -247,7 +261,7 @@ function reset() {
         }
         if (mode === 'flag') {
           onFlag(r, c);
-        } else {
+        } else if (mode === 'reveal') {
           onReveal(r, c);
         }
       });
@@ -468,4 +482,5 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 modeRevealEl.addEventListener('click', () => setMode('reveal'));
 modeFlagEl.addEventListener('click', () => setMode('flag'));
+modeMoveEl.addEventListener('click', () => setMode('move'));
 setMode('reveal');

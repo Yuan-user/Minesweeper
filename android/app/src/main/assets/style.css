@@ -203,6 +203,15 @@ body {
   background: #a8a8a8;
   color: #000;
 }
+.move-bar {
+  display: flex;
+  margin-top: 6px;
+  background: #c0c0c0;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
 .zoom-bar {
   display: flex;
   align-items: center;
