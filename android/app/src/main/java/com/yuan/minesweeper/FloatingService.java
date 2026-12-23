@@ -57,7 +57,7 @@ public class FloatingService extends Service {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
 
-        // 顶部标题栏（拖动移动 + 右上角拖动缩放）
+        // 顶部标题栏（左侧名称+关闭，右侧设置+缩放；中间空白区拖动移动）
         FrameLayout titleRow = new FrameLayout(this);
         titleRow.setBackgroundColor(0xFF404040);
 
@@ -67,44 +67,37 @@ public class FloatingService extends Service {
         nameLabel.setTextSize(12);
         nameLabel.setGravity(Gravity.CENTER_VERTICAL);
         nameLabel.setPadding(dp(10), 0, 0, 0);
+        titleRow.addView(nameLabel, new FrameLayout.LayoutParams(
+                dp(58), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.LEFT | Gravity.CENTER_VERTICAL));
 
-        TextView closeBtn = new TextView(this);
-        closeBtn.setText("✕");
-        closeBtn.setTextColor(Color.WHITE);
-        closeBtn.setTextSize(15);
-        closeBtn.setGravity(Gravity.CENTER);
-        closeBtn.setPadding(dp(6), 0, dp(6), 0);
-
-        LinearLayout titleLeft = new LinearLayout(this);
-        titleLeft.setOrientation(LinearLayout.HORIZONTAL);
-        titleLeft.setGravity(Gravity.CENTER_VERTICAL);
-        titleLeft.addView(nameLabel, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.MATCH_PARENT));
-        titleLeft.addView(closeBtn, new LinearLayout.LayoutParams(
-                dp(32), LinearLayout.LayoutParams.MATCH_PARENT));
-
-        FrameLayout.LayoutParams leftLp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.MATCH_PARENT, Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        titleRow.addView(titleLeft, leftLp);
-
-        // 拖动区域覆盖整条标题栏（包括名字+叉号之外也可拖动）
+        // 拖动区域：标题栏中间空白部分
         final TextView dragBar = new TextView(this);
         dragBar.setBackgroundColor(Color.TRANSPARENT);
         FrameLayout.LayoutParams dragLp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT);
-        dragLp.rightMargin = dp(68); // 给右侧设置/缩放手柄留出点击区
+        dragLp.leftMargin = dp(58);
+        dragLp.rightMargin = dp(68);
         titleRow.addView(dragBar, dragLp);
 
+        // 关闭叉号：紧挨名称右侧
+        TextView closeBtn = new TextView(this);
+        closeBtn.setText("✕");
+        closeBtn.setTextColor(Color.WHITE);
+        closeBtn.setTextSize(15);
+        closeBtn.setGravity(Gravity.CENTER);
+        titleRow.addView(closeBtn, new FrameLayout.LayoutParams(
+                dp(32), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.LEFT | Gravity.CENTER_VERTICAL));
+        // 把叉号放到名称右边
+        FrameLayout.LayoutParams closeLp = (FrameLayout.LayoutParams) closeBtn.getLayoutParams();
+        closeLp.leftMargin = dp(56);
+        closeBtn.setLayoutParams(closeLp);
         closeBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 stopSelf();
             }
         });
-        closeBtn.bringToFront();
 
         // 右下角缩放手柄
         TextView resizeHandle = new TextView(this);
@@ -112,18 +105,17 @@ public class FloatingService extends Service {
         resizeHandle.setTextColor(Color.WHITE);
         resizeHandle.setTextSize(14);
         resizeHandle.setGravity(Gravity.CENTER);
-        final FrameLayout.LayoutParams handleLp = new FrameLayout.LayoutParams(
-                dp(32), dp(32), Gravity.RIGHT | Gravity.BOTTOM);
-        titleRow.addView(resizeHandle, handleLp);
+        titleRow.addView(resizeHandle, new FrameLayout.LayoutParams(
+                dp(32), dp(32), Gravity.RIGHT | Gravity.BOTTOM));
 
-        // 设置按钮（在手柄左侧）：打开模式选择面板
+        // 设置按钮（在手柄左侧）
         TextView settingsBtn = new TextView(this);
         settingsBtn.setText("⚙");
         settingsBtn.setTextColor(Color.WHITE);
         settingsBtn.setTextSize(16);
         settingsBtn.setGravity(Gravity.CENTER);
         settingsBtn.setPadding(0, 0, dp(4), 0);
-        final FrameLayout.LayoutParams settingsLp = new FrameLayout.LayoutParams(
+        FrameLayout.LayoutParams settingsLp = new FrameLayout.LayoutParams(
                 dp(32), dp(32), Gravity.RIGHT | Gravity.BOTTOM);
         settingsLp.rightMargin = dp(34);
         titleRow.addView(settingsBtn, settingsLp);
