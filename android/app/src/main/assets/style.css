@@ -99,6 +99,7 @@ body {
   padding: 6px;
   max-width: 100%;
   min-width: 0;
+  height: 58vh;
   overflow: hidden;
   touch-action: none;
 }
