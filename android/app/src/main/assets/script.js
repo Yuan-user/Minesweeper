@@ -635,10 +635,56 @@ if (location.search.indexOf('floating=1') !== -1) {
   const aboutDialog = document.getElementById('about-dialog');
   const aboutBtn = document.getElementById('about-btn');
   const aboutClose = document.getElementById('about-close');
+  const ABOUT_SEEN_KEY = 'minesweeper_about_seen';
   if (!aboutBtn || !aboutDialog) return;
-  aboutBtn.addEventListener('click', () => aboutDialog.classList.add('show'));
-  aboutClose.addEventListener('click', () => aboutDialog.classList.remove('show'));
+
+  let forceTimer = null;
+
+  function openAbout(force) {
+    aboutDialog.classList.add('show');
+    if (force) {
+      let remain = 5;
+      aboutClose.disabled = true;
+      aboutClose.textContent = '请阅读 ' + remain + ' 秒';
+      aboutDialog.classList.add('force-read');
+      forceTimer = setInterval(() => {
+        remain--;
+        if (remain > 0) {
+          aboutClose.textContent = '请阅读 ' + remain + ' 秒';
+        } else {
+          clearInterval(forceTimer);
+          forceTimer = null;
+          aboutClose.disabled = false;
+          aboutClose.textContent = '我已知晓';
+          aboutDialog.classList.remove('force-read');
+        }
+      }, 1000);
+    } else {
+      aboutClose.disabled = false;
+      aboutClose.textContent = '知道了';
+      aboutDialog.classList.remove('force-read');
+    }
+  }
+
+  function closeAbout() {
+    if (aboutClose.disabled) return;
+    if (forceTimer) {
+      clearInterval(forceTimer);
+      forceTimer = null;
+    }
+    aboutDialog.classList.remove('show');
+    aboutDialog.classList.remove('force-read');
+    try { localStorage.setItem(ABOUT_SEEN_KEY, '1'); } catch (e) {}
+  }
+
+  aboutBtn.addEventListener('click', () => openAbout(false));
+  aboutClose.addEventListener('click', closeAbout);
   aboutDialog.addEventListener('click', (e) => {
-    if (e.target === aboutDialog) aboutDialog.classList.remove('show');
+    if (e.target === aboutDialog) closeAbout();
   });
+
+  // 首次启动强制阅读 5 秒
+  let seen = false;
+  try { seen = localStorage.getItem(ABOUT_SEEN_KEY) === '1'; } catch (e) {}
+  if (!seen) openAbout(true);
 })();

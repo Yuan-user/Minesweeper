@@ -447,3 +447,8 @@ body {
   margin-bottom: 6px;
 }
 .floating-mode .about-btn { display: none; }
+
+.about-dialog.force-read #about-close {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
