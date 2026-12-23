@@ -39,6 +39,7 @@
   </div>
   <p class="hint">双指缩放棋盘 · 用下方按钮切换「排雷 / 插旗 / 拖动」 · 长按笑脸进入极速模式</p>
   <button class="float-btn" id="float-btn" title="切换到悬浮窗">切换到悬浮窗</button>
+  <button class="about-btn" id="about-btn" title="关于">关于</button>
 </div>
 <div class="dialog-mask" id="custom-dialog">
   <div class="dialog">
@@ -58,6 +59,22 @@
   <button data-fmode="flag">切换插旗</button>
   <button data-fmode="reveal">切换排雷</button>
   <div class="float-menu-current" id="float-menu-current">当前模式：排雷</div>
+</div>
+<div class="dialog-mask" id="about-dialog">
+  <div class="dialog about-dialog">
+    <h3>关于 · 免责声明</h3>
+    <div class="about-links">
+      <a id="star-link" href="https://github.com/Yuan-user/Minesweeper" target="_blank" rel="noopener">⭐ 喜欢给个 star 吧～</a>
+      <a id="profile-link" href="https://github.com/Yuan-user" target="_blank" rel="noopener">我的主页：github.com/Yuan-user</a>
+    </div>
+    <p class="disclaimer-text">
+      免责声明：本游戏为个人学习作品，按「原样」提供，不对使用后果负责；扫雷规则面向娱乐，
+      请勿用于任何商业或赌博用途。棋盘随机生成，游戏结果不代表任何真实风险判断。
+    </p>
+    <div class="dialog-actions">
+      <button id="about-close">知道了</button>
+    </div>
+  </div>
 </div>
 <script src="script.js"></script>
 </body>

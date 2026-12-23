@@ -629,3 +629,16 @@ if (location.search.indexOf('floating=1') !== -1) {
     refresh();
   };
 })();
+
+// 关于 / 免责声明
+(function bindAbout() {
+  const aboutDialog = document.getElementById('about-dialog');
+  const aboutBtn = document.getElementById('about-btn');
+  const aboutClose = document.getElementById('about-close');
+  if (!aboutBtn || !aboutDialog) return;
+  aboutBtn.addEventListener('click', () => aboutDialog.classList.add('show'));
+  aboutClose.addEventListener('click', () => aboutDialog.classList.remove('show'));
+  aboutDialog.addEventListener('click', (e) => {
+    if (e.target === aboutDialog) aboutDialog.classList.remove('show');
+  });
+})();
