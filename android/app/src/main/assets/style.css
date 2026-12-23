@@ -166,10 +166,12 @@ body {
 .cell {
   width: var(--cell-size, 30px);
   height: var(--cell-size, 30px);
-  font-size: calc(var(--cell-size, 30px) * 0.6);
+  font-size: calc(var(--cell-size, 30px) * 0.68);
   line-height: calc(var(--cell-size, 30px) - 2px);
   touch-action: none;
+  font-family: "Roboto", "Droid Sans", "Noto Sans", Arial, sans-serif;
 }
+
 .zoom-bar {
   display: flex;
   align-items: center;
