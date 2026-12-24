@@ -452,3 +452,46 @@ body {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+.backdoor-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 5px 10px;
+  color: #000;
+  background: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #808080;
+  border-bottom: 2px solid #808080;
+  cursor: pointer;
+}
+.backdoor-btn.active {
+  color: #fff;
+  background: #b00020;
+  border-top-color: #808080;
+  border-left-color: #808080;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+.dialog.about-dialog { position: relative; }
+.god-toast {
+  position: fixed;
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%);
+  z-index: 300;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.78);
+  border: 2px solid #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.god-toast.show { opacity: 1; }

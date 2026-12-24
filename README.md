@@ -13,7 +13,7 @@
 ## 在手机上玩
 
 - 网页版：直接用浏览器打开 `index.html`
-- Android：安装 `android/out/Minesweeper-1.2.0.apk`（WebView 版，离线可玩）
+- Android：安装 `android/out/Minesweeper-1.2.1.apk`（WebView 版，离线可玩）
 - 右下角「切换到悬浮窗」可在桌面上移动窗口玩（首次会请求悬浮窗权限）
 
 ## 难度
@@ -27,6 +27,7 @@
 ## 关于与免责声明
 
 右下角「关于」可以查看免责声明、star 引导与作者主页；首次启动时会强制显示免责声明 5 秒。
+关于弹窗右上角的「后门」按钮可切换无敌模式（开启期间踩雷也不会失败）。
 
 ## 本地运行
 
@@ -42,12 +43,12 @@ MIT
 
 ## Android APK
 
-`android/out/Minesweeper-1.2.0.apk` 是 WebView 打包版，安装后离线可玩（与网页版本一致）。
+`android/out/Minesweeper-1.2.1.apk` 是 WebView 打包版，安装后离线可玩（与网页版本一致）。
 
 ## 构建 APK
 
 工程在 `android/`，Release 版用本机 debug 证书签名（可直接安装），产物：
-`android/out/Minesweeper-1.2.0.apk`。
+`android/out/Minesweeper-1.2.1.apk`。
 
 本机（aarch64 手机 Ubuntu）构建时 aapt2 需要 qemu 包装，详见 `android/build_apk.md`：
 

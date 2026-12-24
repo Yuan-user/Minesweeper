@@ -14,6 +14,7 @@ const levelBtns = document.querySelectorAll('#difficulty button');
 let level = 'easy';
 let customConfig = { rows: 16, cols: 16, mines: 40 };
 let fastConfig = null;
+let godMode = false;
 
 const customDialog = document.getElementById('custom-dialog');
 const customRowsEl = document.getElementById('custom-rows');
@@ -377,6 +378,16 @@ function onReveal(r, c) {
   }
 
   if (cell.mine) {
+    if (godMode) {
+      // 后门开启：踩雷不死，标记该格并继续游戏
+      cell.revealed = true;
+      cell.el.classList.add('revealed', 'mine-revealed');
+      cell.el.textContent = '💣';
+      revealedCount++;
+      if (view.zoom > view.minZoom + 0.01) focusCell(r, c);
+      checkWin();
+      return;
+    }
     lose(cell);
     return;
   }
@@ -443,13 +454,29 @@ function onChord(r, c) {
     }
   });
   if (hitMine) {
-    lose(hitMine);
-    return;
+    if (godMode) {
+      hitMine.revealed = true;
+      hitMine.el.classList.add('revealed', 'mine-revealed');
+      hitMine.el.textContent = '💣';
+      revealedCount++;
+    } else {
+      lose(hitMine);
+      return;
+    }
   }
   checkWin();
 }
 
 function lose(hitCell) {
+  if (godMode) {
+    // 后门开启时不会结束游戏
+    hitCell.revealed = true;
+    hitCell.el.classList.add('revealed', 'mine-revealed');
+    hitCell.el.textContent = '💣';
+    revealedCount++;
+    checkWin();
+    return;
+  }
   gameOver = true;
   stopTimer();
   faceEl.textContent = '😵';
@@ -473,7 +500,14 @@ function lose(hitCell) {
 }
 
 function checkWin() {
-  if (revealedCount === rows * cols - totalMines) {
+  let safeRevealed = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cell = grid[r][c];
+      if (cell.revealed && !cell.mine) safeRevealed++;
+    }
+  }
+  if (safeRevealed === rows * cols - totalMines) {
     gameOver = true;
     stopTimer();
     faceEl.textContent = '😎';
@@ -675,6 +709,29 @@ if (location.search.indexOf('floating=1') !== -1) {
     aboutDialog.classList.remove('show');
     aboutDialog.classList.remove('force-read');
     try { localStorage.setItem(ABOUT_SEEN_KEY, '1'); } catch (e) {}
+  }
+
+  // 后门按钮
+  const backdoorBtn = document.getElementById('backdoor-btn');
+  function showToast(text) {
+    const toast = document.getElementById('god-toast') || (function () {
+      const el = document.createElement('div');
+      el.id = 'god-toast';
+      el.className = 'god-toast';
+      document.body.appendChild(el);
+      return el;
+    })();
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove('show'), 1600);
+  }
+  if (backdoorBtn) {
+    backdoorBtn.addEventListener('click', () => {
+      godMode = !godMode;
+      backdoorBtn.classList.toggle('active', godMode);
+      showToast(godMode ? '已开启无敌' : '已关闭无敌');
+    });
   }
 
   aboutBtn.addEventListener('click', () => openAbout(false));
