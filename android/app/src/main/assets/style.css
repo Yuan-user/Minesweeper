@@ -495,3 +495,7 @@ body {
   transition: opacity 0.2s;
 }
 .god-toast.show { opacity: 1; }
+
+/* emoji 在 Android 字体里基线偏下，用 flex 居中而不是靠基线 */
+.cell { display: flex; align-items: center; justify-content: center; }
+.cell.revealed { line-height: 1; }
